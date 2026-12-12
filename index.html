@@ -1055,6 +1055,14 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
     explode(x, y, false); sparks(x, y, 20);
     if (lives <= 0) { explode(player.x, player.y, true); endGame(); }
   }
+  // Red de seguridad: si algún valor de la cámara o del auto deja de ser un número, se recupera en vez de dejar la pantalla vacía.
+  function healState() {
+    camTilt = 0; player.steer = 0;
+    if (!isFinite(player.a)) player.a = 0;
+    if (!isFinite(player.x) || !isFinite(player.y)) { var c0 = nodeC(4); player.x = c0; player.y = c0; player.trail = []; }
+    if (!isFinite(cam.x) || !isFinite(cam.y)) { cam.x = player.x; cam.y = player.y; }
+    for (var i = 0; i < enemies.length; i++) if (!isFinite(enemies[i].steer)) enemies[i].steer = 0;
+  }
   function update(dt) {
     t += dt; RUN.clean += dt; RUN.nopT += dt; if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; } updateMission(dt); checkChallenges(true);
     var pd = pdims(), i;
@@ -2252,10 +2260,11 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
   applyMap(mapIdx); refreshCfg(); elBest.textContent = best; updateWallet(); showPanel('pMain'); resetGame(); state = 'ready';
   var last = performance.now(), lastEra = '';
   function frame(now) {
-    var raw = now - last, dt = Math.min(0.033, raw / 1000); last = now; clock += dt;
+    var raw = now - last, dt = clamp(raw / 1000, 0, 0.033); last = now; clock += dt;
     if (cfg.q === 0 && state === 'play' && raw < 250) { fAvg = fAvg * 0.94 + raw * 0.06; if (fAvg > 23 && now - qT > 3500 && qLv < 3) { qLv++; qT = now; fAvg = 16; resize(); } }
-    if (state === 'play') update(dt);
-    if (state !== 'ready') stepFx(dt);
+    if (state === 'play' && dt > 0) update(dt);
+    if (state !== 'ready' && dt > 0) stepFx(dt);
+    if (player && !(isFinite(camTilt) && isFinite(player.steer) && isFinite(player.a) && isFinite(player.x) && isFinite(player.y) && isFinite(cam.x) && isFinite(cam.y))) healState();
     if (state === 'ready') {
       cam.x = 900 + (Math.sin(clock * 0.05) * 0.5 + 0.5) * (WORLD - 1800); cam.y = nodeC(4);
       drawPreview();
