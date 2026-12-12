@@ -1,5 +1,5 @@
-const V="FEET";
-const BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.png"];
+const V="FEET-v2";
+const BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });

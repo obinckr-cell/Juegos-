@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07101e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fuga"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07101e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fuga"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fuga en el Tiempo</title>
 <style>
 /* Layout: ciudad a pantalla completa con cámara que sigue al auto; HUD arriba; tarjetas centradas (garaje al inicio).
@@ -333,7 +333,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
   var MODE = MODES[0], best = 0;
   for (var mi = 0; mi < MODES.length; mi++) if (MODES[mi].k === SAVE.mode) MODE = MODES[mi];
   best = SAVE.bests[MODE.k] || 0;
-  var RUN = { drifts: 0, powers: 0, pulse: 0, clean: 0, bonus: 0, names: [], hearts: 0, turboKills: 0, shieldKills: 0, slows: 0, turbos: 0, types: {}, nopT: 0 };
+  var RUN = { drifts: 0, powers: 0, pulse: 0, clean: 0, bonus: 0, names: [], hearts: 0, turboKills: 0, shieldKills: 0, slows: 0, turbos: 0, types: {}, nopT: 0, combo: 0 };
   function ownedN(pre) { var n = 0; for (var k in SAVE.owned) if (SAVE.owned[k] && (!pre || k.indexOf(pre) === 0)) n++; return n; }
   var MS = { cur: null, done: 0, delay: 0, cleanT: 0, last: '' };
   function missionReward() { return Math.min(140, 20 + MS.done * 10); }
@@ -520,7 +520,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
   }
   function mmFrac() { var R = mmRect(); return { x: clamp((R.x - 6) / Math.max(1, W - 12 - R.s), 0, 1), y: clamp((R.y - 6) / Math.max(1, H - 12 - R.s), 0, 1) }; }
   function toFree() { if (cfg.mmPos !== 'free') { var f = mmFrac(); cfg.mmX = f.x; cfg.mmY = f.y; cfg.mmPos = 'free'; } }
-  var qLv = 1, turboK = 0, slowK = 0, Zb = 1, ghost = [], ghT = 0, ripT = 0, lastScoreTxt = -1, uiS = {}, fxT = null, fxS = null, fAvg = 16, qT = 0, safeT = 0, safeB = 0, ovl = null;
+  var qLv = 1, turboK = 0, slowK = 0, Zb = 1, ghost = [], ghT = 0, ripT = 0, lastScoreTxt = -1, combo = 0, comboT = 0, uiS = {}, fxT = null, fxS = null, fAvg = 16, qT = 0, safeT = 0, safeB = 0, ovl = null;
   function readSafe() {
     var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
     document.body.appendChild(d); var cs = getComputedStyle(d); safeT = parseFloat(cs.paddingTop) || 0; safeB = parseFloat(cs.paddingBottom) || 0; document.body.removeChild(d);
@@ -952,7 +952,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
     var c = nodeC(4);
     player = { x: c, y: c, a: 0, inv: 0, slow: 0, steer: 0, trail: [], lastYr: 0 };
     cam.x = c; cam.y = c;
-    enemies = []; parts = []; bursts = []; pops = []; skids = []; pickups = []; rings = []; camTilt = 0; drift = 0; driftShown = false; RUN = { drifts: 0, powers: 0, pulse: 0, clean: 0, bonus: 0, names: [], hearts: 0, turboKills: 0, shieldKills: 0, slows: 0, turbos: 0, types: {}, nopT: 0 }; MS.cur = null; MS.done = 0; MS.delay = 1.2; MS.cleanT = 0; MS.last = ''; turboK = 0; slowK = 0; ghost = []; Z = Zb;
+    enemies = []; parts = []; bursts = []; pops = []; skids = []; pickups = []; rings = []; camTilt = 0; drift = 0; driftShown = false; RUN = { drifts: 0, powers: 0, pulse: 0, clean: 0, bonus: 0, names: [], hearts: 0, turboKills: 0, shieldKills: 0, slows: 0, turbos: 0, types: {}, nopT: 0, combo: 0 }; combo = 0; comboT = 0; MS.cur = null; MS.done = 0; MS.delay = 1.2; MS.cleanT = 0; MS.last = ''; turboK = 0; slowK = 0; ghost = []; Z = Zb;
     for (var kq in sk) { sk[kq].cd = 0; sk[kq].on = 0; ch[kq] = 0; }
     t = 0; kills = 0; score = 0; shake = 0; spawnCD = 0.5; pickT = 3; parT = 0; lives = MODE.lives || 3;
     target.x = W; target.y = H / 2; joy.active = false;
@@ -1040,13 +1040,23 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
   }
 
   // ---------- update ----------
+  // Combo: estrellar autos seguidos (menos de 2.5 s entre uno y otro) suma puntos extra.
+  function addCombo(x, y, n) {
+    combo = comboT > 0 ? combo + (n || 1) : (n || 1); comboT = 2.5;
+    if (combo > RUN.combo) RUN.combo = combo;
+    if (combo < 2) return;
+    var bonus = Math.min(300, 20 * (combo - 1)); score += bonus;
+    pops.push({ x: x, y: y - 34, life: 0, text: 'COMBO x' + combo + ' +' + bonus });
+  }
   function hurt(x, y) {
+    combo = 0; comboT = 0;
+    try { if (navigator.vibrate) navigator.vibrate(lives <= 1 ? [90, 50, 180] : 70); } catch (e) {}
     RUN.clean = 0; MS.cleanT = 0; lives--; drawLives(); player.inv = 2.0; player.slow = 0.6;
     explode(x, y, false); sparks(x, y, 20);
     if (lives <= 0) { explode(player.x, player.y, true); endGame(); }
   }
   function update(dt) {
-    t += dt; RUN.clean += dt; RUN.nopT += dt; updateMission(dt); checkChallenges(true);
+    t += dt; RUN.clean += dt; RUN.nopT += dt; if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; } updateMission(dt); checkChallenges(true);
     var pd = pdims(), i;
     for (var kq in sk) { sk[kq].on = Math.max(0, sk[kq].on - dt); sk[kq].cd = Math.max(0, sk[kq].cd - dt); }
     var tn = TUNE[cust.tune] || TUNE.equil, ti = TIREF[cust.tires] || TIREF.normal, turbo = sk.turbo.on > 0, PT = PTURN * tn.turn * ti.turn * (turbo ? 0.9 : 1), psp = PSPEED * tn.spd * ti.spd * (turbo ? 1.55 : 1);
@@ -1143,7 +1153,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
       addTrail(e, dt, 1.5);
       var ed = e.sp;
       if (carHit(e, ed.L, ed.Wd)) {
-        explode(e.x, e.y, false); kills++; score += 40; pops.push({ x: e.x, y: e.y, life: 0, text: '+40' }); enemies.splice(i, 1);
+        explode(e.x, e.y, false); kills++; score += 40; pops.push({ x: e.x, y: e.y, life: 0, text: '+40' }); enemies.splice(i, 1); addCombo(e.x, e.y);
       }
     }
     var dead = {}, a, b;
@@ -1154,7 +1164,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
       if (Math.hypot(A.x - B.x, A.y - B.y) < (A.sp.Wd + B.sp.Wd) * 0.95) {
         dead[a] = dead[b] = true;
         var mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, gain = A.def.pts + B.def.pts;
-        explode(mx, my, false); kills += 2; score += gain; pops.push({ x: mx, y: my, life: 0, text: '+' + gain });
+        explode(mx, my, false); kills += 2; score += gain; pops.push({ x: mx, y: my, life: 0, text: '+' + gain }); addCombo(mx, my, 2);
       }
     }
     if (Object.keys(dead).length) enemies = enemies.filter(function (_, idx) { return !dead[idx]; });
@@ -1164,7 +1174,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
         var q = enemies[i];
         if (Math.hypot(q.x - player.x, q.y - player.y) < (q.sp.Wd + pd.W) * 0.62 + 10) {
           explode(q.x, q.y, false); kills++; enemies.splice(i, 1);
-          if (ram) { if (sk.turbo.on > 0) RUN.turboKills++; else RUN.shieldKills++; score += 60; pops.push({ x: q.x, y: q.y, life: 0, text: '+60' }); i--; continue; }
+          if (ram) { if (sk.turbo.on > 0) RUN.turboKills++; else RUN.shieldKills++; score += 60; pops.push({ x: q.x, y: q.y, life: 0, text: '+60' }); addCombo(q.x, q.y); i--; continue; }
           hurt(player.x, player.y);
           return;
         }
@@ -1975,9 +1985,37 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
         for (i = 0; i < 18; i++) { var lx = W * 0.7 - ((i * 131 + clock * 1500) % (W * 1.4)), ly = ((i * 53) % H) - H / 2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 70, ly); ctx.stroke(); }
         ctx.restore();
       }
+      drawDanger();
       drawMinimap();
     }
     if (state === 'play') drawJoystick();
+  }
+  // Flechas en el borde para perseguidores cercanos que aún no se ven, medidor de combo y aviso de última vida.
+  function drawDanger() {
+    var i, top = 112, m = 26, R = Math.hypot(W, H) / (2 * Z) + 1100;
+    for (i = 0; i < enemies.length; i++) {
+      var e = enemies[i], s = w2s(e.x, e.y), d = Math.hypot(e.x - player.x, e.y - player.y);
+      if (d > R || (s[0] > -20 && s[0] < W + 20 && s[1] > -20 && s[1] < H + 20)) continue;
+      var a = Math.atan2(s[1] - H / 2, s[0] - W / 2), ex = clamp(s[0], m, W - m), ey = clamp(s[1], top, H - m), k = clamp(1 - d / R, 0, 1), sz = 8 + 8 * k;
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.globalAlpha = 0.35 + 0.6 * k;
+      ctx.fillStyle = '#ff4b3a'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.lineTo(-sz * 0.35, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (combo >= 2 && comboT > 0) {
+      var cy = Math.max(128, H * 0.16), bw = 110, f = comboT / 2.5;
+      ctx.font = '400 26px "Lilita One", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(30,5,55,.85)'; ctx.fillStyle = combo >= 6 ? '#ff5fd2' : '#ffd23f';
+      ctx.strokeText('COMBO x' + combo, W / 2, cy); ctx.fillText('COMBO x' + combo, W / 2, cy);
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - bw / 2, cy + 17, bw, 5);
+      ctx.fillStyle = combo >= 6 ? '#ff5fd2' : '#ffd23f'; ctx.fillRect(W / 2 - bw / 2, cy + 17, bw * f, 5);
+    }
+    if (lives === 1 && (MODE.lives || 3) > 1 && state === 'play') {
+      var pa = 0.22 + 0.14 * Math.sin(clock * 5), r0 = Math.min(W, H) * 0.45, r1 = Math.hypot(W, H) * 0.6;
+      var vg = ctx.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1); vg.addColorStop(0, 'rgba(255,30,40,0)'); vg.addColorStop(1, 'rgba(255,30,40,' + pa.toFixed(3) + ')');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
   }
   function drawMinimap() {
     if (!cfg.mm) return;
@@ -2046,7 +2084,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
     elEarn.textContent = '⌛ +' + earn + ' años' + (RUN.bonus ? ' (+' + RUN.bonus + ' por retos)' : '');
     elNewDone.textContent = RUN.names.length ? '🏆 ' + RUN.names.join(' · ') : '';
     elBest.textContent = best; elFinal.textContent = sc; refreshMain();
-    elDetail.textContent = MODE.n + (MODE.missions ? ' (' + MS.done + ' misiones)' : '') + ' · ' + Math.round(t) + ' s · ' + kills + ' autos estrellados' + (isBest ? ' · ¡nuevo récord!' : '');
+    elDetail.textContent = MODE.n + (MODE.missions ? ' (' + MS.done + ' misiones)' : '') + ' · ' + Math.round(t) + ' s · ' + kills + ' autos estrellados' + (RUN.combo >= 2 ? ' · combo máx. x' + RUN.combo : '') + (isBest ? ' · ¡nuevo récord!' : '');
     setTimeout(function () { if (state === 'over') { elOver.hidden = false; document.getElementById('again').focus(); } }, 900);
   }
   function startGame() { initAudio(); resetGame(); SAVE.played.maps[MAP.k] = 1; SAVE.played.modes[MODE.k] = 1; elStart.hidden = true; elOver.hidden = true; state = 'play'; }
@@ -2147,7 +2185,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
     else if (k === 'pulse') {
       var pc2 = 0;
       for (i = enemies.length - 1; i >= 0; i--) { e = enemies[i]; if (Math.hypot(e.x - player.x, e.y - player.y) < 380) { explode(e.x, e.y, false); kills++; pc2++; score += 50; pops.push({ x: e.x, y: e.y, life: 0, text: '+50' }); enemies.splice(i, 1); } }
-      RUN.pulse = Math.max(RUN.pulse, pc2);
+      RUN.pulse = Math.max(RUN.pulse, pc2); if (pc2) addCombo(player.x, player.y, pc2);
       rings.push({ x: player.x, y: player.y, life: 0, max: 0.6, r: 380, c: '#fff8ee' }); shake = Math.max(shake, 12); boom(0.5, 400);
     } else if (k === 'slow') { boom(0.25, 900); rings.push({ x: player.x, y: player.y, life: 0, max: 0.8, r: 500, c: '#5aa0ff' }); }
   }
@@ -2170,6 +2208,8 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
     }
   }
   function togglePause() { if (state === 'play') { state = 'pause'; elPause.hidden = false; joy.active = false; keys.l = keys.r = false; } else if (state === 'pause') { state = 'play'; elPause.hidden = true; } }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'play') togglePause(); });
+  window.addEventListener('blur', function () { if (state === 'play') togglePause(); });
   elP.addEventListener('click', togglePause); document.getElementById('resume').addEventListener('click', togglePause);
   document.getElementById('pmenu').addEventListener('click', toGarage);
   document.getElementById('again').addEventListener('click', startGame);
