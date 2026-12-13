@@ -12,7 +12,7 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // ---------- guardado ----------
 const SAVE = (() => {
-  const base = { diff: 'normal', sound: 1, wins: { facil: 0, normal: 0, dificil: 0 }, played: 0 };
+  const base = { diff: 'normal', sound: 1, pixel: 1, wins: { facil: 0, normal: 0, dificil: 0 }, played: 0 };
   try {
     const s = JSON.parse(localStorage.getItem('pyv-save') || 'null');
     if (s && s.wins) return Object.assign(base, s, { wins: Object.assign(base.wins, s.wins) });
@@ -48,11 +48,24 @@ const LIMIT = 40;
 
 // ---------- render ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const PR_MAX = Math.min(window.devicePixelRatio || 1, 1.6);
+// Estilo pixel art: la escena se dibuja a baja resolución, con sombreado por bandas, contornos y tramado,
+// y el navegador la amplía sin suavizar. Con SAVE.pixel = 0 se usa el estilo suave.
+const PIXEL = SAVE.pixel !== 0;
+document.body.classList.toggle('pixel', PIXEL);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !PIXEL, powerPreference: 'high-performance' });
+const PR_MAX = PIXEL ? 1 : Math.min(window.devicePixelRatio || 1, 1.6);
 renderer.setPixelRatio(PR_MAX);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = PIXEL ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+const TOON_GRAD = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255, 150, 150, 150, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+})();
+// Material según el estilo: por bandas (toon) en pixel art, físico en el suave.
+function mat(o, lambert) {
+  if (PIXEL) { const q = Object.assign({}, o); delete q.roughness; delete q.flatShading; q.gradientMap = TOON_GRAD; return new THREE.MeshToonMaterial(q); }
+  return lambert ? new THREE.MeshLambertMaterial(o) : new THREE.MeshStandardMaterial(o);
+}
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -154,7 +167,7 @@ function buildWorld() {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const ground = new THREE.Mesh(geo, mat({ vertexColors: true }, true));
   ground.receiveShadow = true;
   scene.add(ground);
 
@@ -171,7 +184,7 @@ function buildWorld() {
   blade.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
   blade.computeVertexNormals();
   const GRASS = 3600;
-  const grass = new THREE.InstancedMesh(blade, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), GRASS);
+  const grass = new THREE.InstancedMesh(blade, mat({ vertexColors: true, side: THREE.DoubleSide }, true), GRASS);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), gc = new THREE.Color();
   for (let i = 0; i < GRASS; i++) {
     const r = Math.sqrt(Math.random()) * 70, a = Math.random() * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -185,7 +198,7 @@ function buildWorld() {
 
   // rocas sueltas alrededor de la arena y en las colinas
   const rockGeo = jitter(new THREE.IcosahedronGeometry(1, 1), 0.22);
-  const rocks = new THREE.InstancedMesh(rockGeo, new THREE.MeshStandardMaterial({ color: '#7c7d78', roughness: 1, flatShading: true }), 90);
+  const rocks = new THREE.InstancedMesh(rockGeo, mat({ color: '#7c7d78', roughness: 1, flatShading: true }), 90);
   for (let i = 0; i < 90; i++) {
     const r = rand(24, 190), a = Math.random() * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r, s = rand(0.4, 1.2) * (1 + r / 60);
     e.set(rand(0, TAU), rand(0, TAU), rand(0, TAU)); q.setFromEuler(e); v.set(x, heightAt(x, z) - s * 0.25, z);
@@ -218,8 +231,8 @@ function jitter(geo, amt) {
   return geo;
 }
 
-const ROCK_MAT = new THREE.MeshStandardMaterial({ color: '#a39684', roughness: 0.95, flatShading: true });
-const WALL_MAT = new THREE.MeshStandardMaterial({ color: '#9a8d7a', roughness: 1, flatShading: true });
+const ROCK_MAT = mat({ color: '#a39684', roughness: 0.95, flatShading: true });
+const WALL_MAT = mat({ color: '#9a8d7a', roughness: 1, flatShading: true });
 const ROCK_GEOS = [0, 1, 2].map(() => jitter(new THREE.IcosahedronGeometry(0.55, 0), 0.14));
 const DEBRIS_GEO = jitter(new THREE.IcosahedronGeometry(0.17, 0), 0.05);
 
@@ -290,7 +303,7 @@ function updDebris(dt) {
 
 // ---------- luchadores ----------
 function makeFighter(c) {
-  const M = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.78 });
+  const M = (col) => mat({ color: col, roughness: 0.78 });
   const mats = { skin: M(c.skin), top: M(c.top), arm: M(c.arm), pants: M(c.pants), sash: M(c.sash), hair: M(c.hair), wrap: M(c.wrap) };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -855,6 +868,23 @@ const el = {
   winsMe: $('winsMe'), winsFoe: $('winsFoe'), joy: $('joy'), knob: $('knob'), menu: $('menu'), pause: $('pause'), result: $('result')
 };
 const abBtns = Array.from(document.querySelectorAll('.ab'));
+// Íconos de 12×12 píxeles para los botones en el estilo pixel art.
+const ICONS = {
+  rock: ['............', '....####....', '..##++oo#...', '.#++oooo-#..', '.#+oooooo-#.', '#+ooooooo-o#', '#oooooo--o-#', '#-ooo-----#.', '.#--------#.', '..########..', '............', '............'],
+  pillar: ['....####....', '...#++o-#...', '...#+oo-#...', '...#+oo-#...', '...#+oo-#...', '..#++oo--#..', '..#+ooo--#..', '.#++oooo--#.', '.#+ooooo--#.', '############', '.dd.dddd.dd.', '............'],
+  wall: ['############', '#++o#++o#+o#', '#oo-#oo-#o-#', '############', '#+o#++o#++o#', '#o-#oo-#oo-#', '############', '#++o#++o#+o#', '#oo-#oo-#o-#', '############', '.dddd..dddd.', '............'],
+  alud: ['....#######.', '....#+o#+o#.', 'y...#o-#o-#.', '.y..#######.', '..y.#+o#+o#.', '...y#o-#o-#.', '..y.#######.', '.y..#+o#+o#.', 'y...#o-#o-#.', '....#######.', '...ddd.ddd..', '............'],
+  dodge: ['............', '..wwwwww....', '........w...', '.wwwwwwww.w.', '..........w.', '...wwwwwww..', '............', '.wwwww......', '......w.....', '.....w......', '............', '............']
+};
+const ICON_COL = { '#': '#24190f', o: '#9a8d7a', '+': '#d8c9ad', '-': '#6b5f50', w: '#eaf6ff', y: '#ffd27a', d: '#c8b48e' };
+if (PIXEL) {
+  for (const b of abBtns) {
+    const rows = ICONS[b.dataset.a], c = document.createElement('canvas'); c.width = c.height = 12;
+    const g = c.getContext('2d');
+    rows.forEach((r, y) => { for (let x = 0; x < 12; x++) { const col = ICON_COL[r[x]]; if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } } });
+    const ic = b.querySelector('.ic'); ic.textContent = ''; ic.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+  }
+}
 let bigTimer = 0;
 function big(html, ms) {
   el.big.innerHTML = html; el.big.classList.add('on'); clearTimeout(bigTimer);
@@ -966,6 +996,7 @@ function refreshMenu() {
   }
   $('rec').textContent = recText();
   $('sound').textContent = SAVE.sound ? '🔊 Sonido: sí' : '🔇 Sonido: no';
+  $('style').textContent = PIXEL ? '👾 Estilo: pixel art' : '✨ Estilo: suave';
 }
 $('play').addEventListener('click', startMatch);
 $('again').addEventListener('click', startMatch);
@@ -973,6 +1004,8 @@ $('toMenu').addEventListener('click', toMenu);
 $('quit').addEventListener('click', toMenu);
 $('resume').addEventListener('click', () => setPause(false));
 $('pauseBtn').addEventListener('click', () => setPause(true));
+// cambiar de estilo recarga la página: los materiales se crean al inicio
+$('style').addEventListener('click', () => { SAVE.pixel = PIXEL ? 0 : 1; store(); location.reload(); });
 $('sound').addEventListener('click', () => { SAVE.sound = SAVE.sound ? 0 : 1; store(); refreshMenu(); if (SAVE.sound) initAudio(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 window.addEventListener('blur', () => setPause(true));
@@ -1037,9 +1070,48 @@ function quality(dt) {
   qAvg = qAvg * 0.95 + dt * 0.05; qT += dt;
   if (qT > 3 && qAvg > 0.03 && qLvl < PR_STEPS.length) {
     qLvl++; qT = 0; qAvg = 1 / 60;
-    if (qLvl < PR_STEPS.length) { renderer.setPixelRatio(Math.min(PR_MAX, PR_STEPS[qLvl])); resize(); }
+    if (qLvl < PR_STEPS.length) { if (!PIXEL) renderer.setPixelRatio(Math.min(PR_MAX, PR_STEPS[qLvl])); resize(); }
     else { renderer.shadowMap.enabled = false; sunL.castShadow = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
   }
+}
+
+// ---------- posproceso pixel art ----------
+let rt = null, post = null;
+if (PIXEL) {
+  rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(2, 2) });
+  const pm = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { tCol: { value: rt.texture }, tDep: { value: rt.depthTexture }, res: { value: new THREE.Vector2(2, 2) }, cn: { value: camera.near }, cf: { value: camera.far } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: [
+      'uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 res; uniform float cn; uniform float cf; varying vec2 vUv;',
+      'float lin(vec2 uv){ float z = texture2D(tDep, uv).r * 2.0 - 1.0; return (2.0 * cn * cf) / (cf + cn - z * (cf - cn)); }',
+      'const float B[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);',
+      'void main(){',
+      ' vec3 c = texture2D(tCol, vUv).rgb; vec2 px = 1.0 / res;',
+      ' float d = lin(vUv);',
+      ' float l = lin(vUv - vec2(px.x, 0.0)), r = lin(vUv + vec2(px.x, 0.0)), u = lin(vUv + vec2(0.0, px.y)), w = lin(vUv - vec2(0.0, px.y));',
+      // contorno oscuro solo donde la profundidad salta (no en el suelo visto de lado, que cambia de forma pareja)
+      ' float lap = 4.0 * d - (l + r + u + w), n = min(min(l, r), min(u, w));',
+      ' float edge = (lap > max(0.9, d * 0.22) && n < 60.0) ? 1.0 : 0.0;',
+      ' gl_FragColor = vec4(c * (1.0 - edge * 0.62), 1.0);',
+      ' #include <tonemapping_fragment>',
+      ' #include <colorspace_fragment>',
+      // tramado ordenado y pocos tonos por canal
+      ' ivec2 ip = ivec2(mod(gl_FragCoord.xy, 4.0));',
+      ' float b = B[ip.x + ip.y * 4] / 16.0 - 0.47;',
+      ' gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 9.0 + 0.5 + b * 0.85) / 9.0, 0.0, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  post = { scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat: pm };
+  post.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pm));
+  canvas.style.imageRendering = 'pixelated';
+}
+function draw() {
+  if (!PIXEL) { renderer.render(scene, camera); return; }
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(post.scene, post.cam);
 }
 
 // ---------- bucle ----------
@@ -1050,7 +1122,12 @@ function viewOffset() {
 }
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); viewOffset();
+  if (PIXEL) {
+    // un píxel del juego mide unos 3 a 4 píxeles de pantalla: el lado corto queda cerca de 150 píxeles
+    const ps = clamp(Math.round(Math.min(w, h) / 150), 2, 7), lw = Math.ceil(w / ps), lh = Math.ceil(h / ps);
+    renderer.setSize(lw, lh, false); rt.setSize(lw, lh); post.mat.uniforms.res.value.set(lw, lh);
+  } else renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); viewOffset();
   if (joy.id === null) placeJoyDefault();
 }
 window.addEventListener('resize', resize);
@@ -1085,7 +1162,7 @@ function frame(now) {
   if (!(raw > 0)) return;
   const rdt = Math.min(raw, 0.05);
   if (G.state !== 'paused' && G.state !== 'over') { quality(rdt); step(rdt * G.slow, rdt); }
-  renderer.render(scene, camera);
+  draw();
 }
 
 if (/[?&]debug/.test(location.search)) window.__pyv = { G, D: () => D, me, foe, projs, obstacles, tornados, SAVE };

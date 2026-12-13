@@ -94,3 +94,51 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; letter-spacing: 
 details ul { padding-left: 18px; margin: 8px 0 0; display: grid; gap: 3px; }
 details b { color: var(--ink); font-weight: 600; }
 .wl.pw { font-size: 15px; color: #fff3d6; }
+
+/* ---------- Estilo pixel art (body.pixel) ---------- */
+body.pixel { --f-t: "Press Start 2P", "Courier New", monospace; --f-u: "Pixelify Sans", "Courier New", monospace; }
+body.pixel #c { image-rendering: pixelated; image-rendering: crisp-edges; }
+.pixel .card { border-radius: 0; border: 4px solid #e8d2a6; background: #2a2418; box-shadow: 0 0 0 4px #1a120a, 10px 10px 0 rgba(0, 0, 0, 0.45); gap: 14px; }
+.pixel h1 { background: none; color: #ffd98a; -webkit-text-fill-color: #ffd98a; text-shadow: 4px 4px 0 #6b3d14; font-weight: 400; font-size: clamp(22px, 7.4vw, 34px); line-height: 1.4; letter-spacing: 0; }
+.pixel h1 span { color: #cfe8ff; -webkit-text-fill-color: #cfe8ff; text-shadow: 3px 3px 0 #23415c; }
+.pixel h2 { font-weight: 400; font-size: 20px; text-shadow: 3px 3px 0 #000; }
+.pixel .sub { font-size: 15px; letter-spacing: 0.12em; }
+.pixel .lbl { font-size: 14px; letter-spacing: 0.1em; }
+.pixel .chip, .pixel .ghost { border-radius: 0; border: 3px solid #6b5a40; background: #3a3022; font-size: 17px; box-shadow: inset -3px -3px 0 #221a10; }
+.pixel .chip[aria-pressed="true"] { border-color: #ffd27a; background: #5a4626; }
+.pixel .ghost { background: #2f281c; }
+.pixel .cta { border-radius: 0; font-weight: 400; font-size: 16px; letter-spacing: 0.04em; background: #e0a948; color: #2a1606; border: 4px solid #1a120a; box-shadow: inset -4px -4px 0 #a8701f, inset 4px 4px 0 #ffd98a, 0 5px 0 #1a120a; }
+.pixel .cta:active { transform: translateY(5px); box-shadow: inset -4px -4px 0 #a8701f, inset 4px 4px 0 #ffd98a; }
+.pixel .rec, .pixel details { font-size: 15px; }
+
+.pixel .top { background: none; }
+.pixel .side .nm { font-size: 8px; font-weight: 400; letter-spacing: 0; text-shadow: 2px 2px 0 #000; }
+.pixel .bar { height: 14px; border-radius: 0; border: 3px solid #1a120a; box-shadow: 0 0 0 2px #e8d2a6; background: #3a2e22; margin-top: 7px; }
+.pixel .me .bar .hp { background: #d89a3a; box-shadow: inset 0 3px 0 #ffd27a, inset 0 -3px 0 #8a5a1a; }
+.pixel .foe .bar .hp { background: #7fc0ea; box-shadow: inset 0 3px 0 #d9f2ff, inset 0 -3px 0 #3f7fb0; }
+.pixel .bar .lag { background: #fff; }
+.pixel .wins { font-family: var(--f-u); font-size: 16px; }
+.pixel .duel, .pixel .rnd { font-size: 7px; letter-spacing: 0.05em; }
+.pixel .duel::before, .pixel .duel::after { content: none; }
+.pixel .timer { font-size: 20px; font-weight: 400; margin: 5px 0; text-shadow: 3px 3px 0 #000; }
+.pixel #pauseBtn { border-radius: 0; border: 3px solid #1a120a; background: #3a3022; box-shadow: inset -3px -3px 0 #221a10, inset 3px 3px 0 #6b5a40; font-family: var(--f-t); font-size: 10px; }
+
+.pixel .ab { border-radius: 0; border: 4px solid #1a120a; background: #3a3022; box-shadow: inset -4px -4px 0 #221a10, inset 4px 4px 0 #7a6646; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+.pixel .ab.rdy { border-color: #ffd27a; box-shadow: inset -4px -4px 0 #221a10, inset 4px 4px 0 #a88a56; }
+.pixel .ab .ic { width: 30px; height: 30px; font-size: 0; background-size: 100% 100%; image-rendering: pixelated; }
+.pixel .ab[data-a="rock"] .ic { width: 42px; height: 42px; }
+.pixel .ab[data-a="dodge"] .ic { width: 26px; height: 26px; }
+.pixel .ab .t { font-family: var(--f-u); font-size: 11px; font-weight: 600; }
+.pixel .ab .n { font-family: var(--f-t); font-weight: 400; font-size: 14px; text-shadow: 2px 2px 0 #000; }
+.pixel .ab::after { background: rgba(10, 8, 4, 0.7); }
+.pixel #joy { border-radius: 0; border: 4px solid rgba(232, 210, 166, 0.6); background: rgba(0, 0, 0, 0.25); clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+.pixel #knob { border-radius: 0; background: #e0a948; box-shadow: inset -4px -4px 0 #a8701f, inset 4px 4px 0 #ffd98a; border: 3px solid #1a120a; }
+
+.pixel #big { font-weight: 400; font-size: clamp(24px, 8.5vw, 52px); line-height: 1.3; text-shadow: 5px 5px 0 #000; transform: none; transition: opacity 0.1s steps(2); }
+.pixel #big small { font-family: var(--f-u); font-size: 0.42em; letter-spacing: 0.15em; margin-top: 12px; }
+.pixel .wl { font-weight: 400; letter-spacing: 0; font-size: 10px; text-shadow: 2px 2px 0 #000; }
+.pixel .wl.pw { font-size: 10px; }
+.pixel .wl.dmg { font-family: var(--f-t); font-size: 13px; }
+.pixel .wl.info { font-size: 8px; }
+.pixel .side .nm, .pixel .duel, .pixel .rnd { font-family: var(--f-u); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+.pixel .duel, .pixel .rnd { font-size: 11px; }
