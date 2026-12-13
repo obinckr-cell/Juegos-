@@ -92,7 +92,8 @@ function textures() {
   TEX = {
     skin: TX.skin(3), fabric: TX.fabric(5, 48), fine: TX.fabric(8, 80, 0.06), denim: TX.denim(7),
     leather: TX.leather(9, true), leatherPlain: TX.leather(10, false), hair: TX.hair(12), metal: TX.metal(14),
-    irisBrown: TX.iris(21, '#c58a3a', '#4b2a12'), irisBlue: TX.iris(22, '#bfe2f0', '#3b6f9a')
+    irisBrown: TX.iris(21, '#c58a3a', '#4b2a12'), irisBlue: TX.iris(22, '#bfe2f0', '#3b6f9a'),
+    irisAmber: TX.iris(23, '#f3c55e', '#7a3a10'), irisTeal: TX.iris(24, '#b8e2dc', '#2c6670'), knit: TX.fabric(31, 22, 0.16)
   };
   return TEX;
 }
@@ -190,7 +191,7 @@ function buildHead(kit, head, d, M) {
   if (d.ridge) parts.push({ c: [0, 0.356, 0.19], r: [0.125, 0.032, 0.032], k: 0.035 });
   const headGeo = sculpt(parts, [0, 0.22, 0.02]);
   kit.put(head, headGeo, M.skin, [0, 0, 0]);
-  if (d.beard) kit.put(head, shell(headGeo, d.beard, 0.008), M.hair, [0, 0, 0]);
+  if (d.beard) kit.put(head, shell(headGeo, d.beard, d.beardPush || 0.008), d.beardMat || M.hair, [0, 0, 0]);
   // casco de pelo pegado a la cabeza, con la línea donde nace el pelo
   kit.put(head, shell(headGeo, (x, y, z) => y > hairline(Math.abs(x), z, d.hl, x), 0.014), M.hair, [0, 0, 0]);
   for (const s of [1, -1]) {
@@ -239,7 +240,7 @@ function buildHead(kit, head, d, M) {
   const mIn = single(mouth, new THREE.BufferGeometry(), MOUTH_IN, [0, 0, 0]);
   const mTeeth = single(mouth, new THREE.BufferGeometry(), TEETH, [0, 0, 0.002]);
   const mTongue = single(mouth, new THREE.CircleGeometry(1, 16), TONGUE, [0, 0, 0.001]);
-  return { C, face: { eyeL, eyeR, mouth, mIn, mTeeth, mTongue, mLip, key: '' } };
+  return { C, geo: headGeo, face: { eyeL, eyeR, mouth, mIn, mTeeth, mTongue, mLip, key: '' } };
 }
 
 // mano: abierta y cerrada, cada una en su grupo; se muestra una u otra
@@ -281,15 +282,15 @@ function skeleton(d) {
 }
 
 // ---------- Tierra: minero de las montañas ----------
-function buildEarth(d) {
+function buildEarth(alt) {
   const T = textures(), sk = skeleton({ shoulder: 0.25, hipW: 0.115 }), kit = new Kit();
   const M = {
     skin: texMat(THREE.MeshPhysicalMaterial, T.skin, [2, 2], { ns: 0.35, p: { color: '#c98962', roughness: 0.52, sheen: 0.35, sheenColor: new THREE.Color('#ff9478'), sheenRoughness: 0.6 } }),
     warm: new THREE.MeshPhysicalMaterial({ color: '#c47e5e', roughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#ff8a70') }),
-    shirt: std(T.fabric, [5, 5], '#b6582c', 0.92, { ns: 0.35 }),
-    shirtDk: std(T.fabric, [5, 2], '#8f4421', 0.95),
-    vest: std(T.leather, [2, 1], '#7a4a2a', 0.55, { ns: 0.45, p: { side: THREE.DoubleSide } }),
-    vestPanel: std(T.leather, [1, 1], '#6a3e22', 0.6, { ns: 0.5 }),
+    shirt: std(T.fabric, [5, 5], alt ? '#55703c' : '#b6582c', 0.92, { ns: 0.35 }),
+    shirtDk: std(T.fabric, [5, 2], alt ? '#40562c' : '#8f4421', 0.95),
+    vest: std(T.leather, [2, 1], alt ? '#3d2c24' : '#7a4a2a', 0.55, { ns: 0.45, p: { side: THREE.DoubleSide } }),
+    vestPanel: std(T.leather, [1, 1], alt ? '#33251e' : '#6a3e22', 0.6, { ns: 0.5 }),
     belt: std(T.leather, [6, 1], '#3b2415', 0.5, { ns: 0.8 }),
     denim: std(T.denim, [3, 3], '#566e90', 0.88, { ns: 0.8 }),
     denimLt: std(T.denim, [3, 1], '#8197b4', 0.9, { ns: 0.8 }),
@@ -390,20 +391,20 @@ function buildEarth(d) {
 }
 
 // ---------- Viento: monje del viento, con trenza y bufanda ----------
-function buildAir(d) {
+function buildAir(alt) {
   const T = textures(), sk = skeleton({ shoulder: 0.205, hipW: 0.1 }), kit = new Kit();
   const M = {
     skin: texMat(THREE.MeshPhysicalMaterial, T.skin, [2, 2], { ns: 0.3, p: { color: '#e3b08d', roughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ffa08a'), sheenRoughness: 0.6 } }),
     warm: new THREE.MeshPhysicalMaterial({ color: '#dda386', roughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#ff9a85') }),
-    tunic: std(T.fabric, [6, 6], '#e9eff4', 0.9),
-    trim: std(T.fabric, [6, 1], '#2f78ad', 0.85),
-    sash: std(T.fine, [4, 2], '#25628f', 0.8),
+    tunic: std(T.fabric, [6, 6], alt ? '#3a3f4c' : '#e9eff4', 0.9),
+    trim: std(T.fabric, [6, 1], alt ? '#d6a446' : '#2f78ad', 0.85),
+    sash: std(T.fine, [4, 2], alt ? '#b8862f' : '#25628f', 0.8),
     pants: std(T.fabric, [4, 4], '#7d8ea6', 0.92),
     wrap: std(T.fine, [3, 6], '#efe7d8', 0.95),
     boot: std(T.leather, [1, 1], '#b89670', 0.6, { ns: 0.8 }),
     sole: new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.85 }),
     bracer: std(T.leather, [1, 1], '#8a6440', 0.55, { ns: 0.9 }),
-    scarf: std(T.fine, [2, 4], '#59b0e3', 0.8, { p: { side: THREE.DoubleSide } }),
+    scarf: std(T.fine, [2, 4], alt ? '#e7bd54' : '#59b0e3', 0.8, { p: { side: THREE.DoubleSide } }),
     hair: std(T.hair, [1, 1], '#2c2527', 0.42, { ns: 0.9 }),
     silver: std(T.metal, [1, 1], '#d9dde2', 0.25, { p: { metalness: 1 } }),
     lip: new THREE.MeshStandardMaterial({ color: '#b65660', roughness: 0.45, side: THREE.DoubleSide })
@@ -497,4 +498,228 @@ function buildAir(d) {
   return Object.assign(sk, { face: hd.face, hand: 'open', armOut: 0.15, scarf, braid, flapF, flapB, tails, mats: [M.skin, M.warm, M.tunic, M.trim, M.sash, M.pants, M.wrap, M.boot, M.hair, M.scarf, M.bracer] });
 }
 
-export function makeFighter(kind) { return kind === 'earth' ? buildEarth() : buildAir(); }
+
+// punto de la superficie de la cara (z) más cercano a (x, y), para pegar detalles a la piel
+function surfZ(geo, x, y) {
+  const p = geo.attributes.position; let best = 0, bd = 1e9;
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i); if (z <= 0) continue; const d = Math.hypot(p.getX(i) - x, p.getY(i) - y); if (d < bd) { bd = d; best = z; } }
+  return best;
+}
+
+// ---------- Fuego: herrera, con delantal de cuero, coleta alta y pañuelo ----------
+function buildFire(alt) {
+  const T = textures(), sk = skeleton({ shoulder: 0.215, hipW: 0.105 }), kit = new Kit();
+  const M = {
+    skin: texMat(THREE.MeshPhysicalMaterial, T.skin, [2, 2], { ns: 0.32, p: { color: '#b87452', roughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9470'), sheenRoughness: 0.6 } }),
+    warm: new THREE.MeshPhysicalMaterial({ color: '#a8603f', roughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#ff8a66') }),
+    freckle: new THREE.MeshStandardMaterial({ color: '#8a4a30', roughness: 0.6 }),
+    top: std(T.fabric, [6, 6], alt ? '#7c2420' : '#2f2b2c', 0.9, { ns: 0.4 }),
+    apron: std(T.leather, [2, 2], alt ? '#33261f' : '#8a5530', 0.55, { ns: 0.6, p: { side: THREE.DoubleSide } }),
+    apronDk: std(T.leatherPlain, [4, 1], alt ? '#241a15' : '#5e3820', 0.6),
+    pants: std(T.fabric, [4, 4], '#4b4236', 0.92, { ns: 0.5 }),
+    pad: std(T.leather, [1, 1], '#3a2a20', 0.6, { ns: 0.8 }),
+    glove: std(T.leather, [1, 1], '#3b2b22', 0.5, { ns: 0.9 }),
+    boot: std(T.leather, [1, 1], '#2a2320', 0.45, { ns: 1 }),
+    sole: new THREE.MeshStandardMaterial({ color: '#171311', roughness: 0.85 }),
+    steel: std(T.metal, [1, 1], '#9aa0a6', 0.3, { p: { metalness: 1 } }),
+    gold: std(T.metal, [1, 1], '#d9a744', 0.28, { p: { metalness: 1 } }),
+    wood: std(T.leatherPlain, [1, 2], '#8b5a32', 0.7),
+    band: std(T.fine, [4, 1], alt ? '#1e1e22' : '#c0322a', 0.8, { p: { side: THREE.DoubleSide } }),
+    hair: std(T.hair, [1, 1], '#6a2416', 0.45, { ns: 0.9 }),
+    lip: new THREE.MeshStandardMaterial({ color: '#9c4a44', roughness: 0.45, side: THREE.DoubleSide })
+  };
+  M.brow = M.hair;
+  const { torso, hips, neck, head } = sk;
+
+  // camiseta sin mangas y peto del delantal con su correa al cuello
+  const chest = [[0.0, -0.02], [0.14, 0], [0.145, 0.12], [0.17, 0.28], [0.165, 0.4], [0.13, 0.5], [0.08, 0.57], [0, 0.585]];
+  kit.put(torso, lathe(chest, 28), M.top, [0, 0, 0], null, [1.2, 1, 0.86]);
+  kit.put(torso, lathe([[0.157, 0.0], [0.162, 0.12], [0.185, 0.28], [0.18, 0.4]], 20, -0.62, 1.24), M.apron, [0, 0, 0], null, [1.2, 1, 0.86]);
+  kit.put(torso, lathe([[0.178, 0.388], [0.188, 0.395], [0.188, 0.41], [0.178, 0.416]], 20, -0.62, 1.24), M.apronDk, [0, 0, 0], null, [1.2, 1, 0.86]);
+  const strap = new THREE.CatmullRomCurve3([[0.124, 0.4, 0.13], [0.1, 0.5, 0.095], [0.066, 0.572, 0.0], [0, 0.58, -0.066], [-0.066, 0.572, 0.0], [-0.1, 0.5, 0.095], [-0.124, 0.4, 0.13]].map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  kit.put(torso, new THREE.TubeGeometry(strap, 32, 0.011, 6), M.apronDk, [0, 0, 0]);
+  for (const s of [1, -1]) kit.put(torso, SPH_LO, M.steel, [0.12 * s, 0.395, 0.137], null, [0.011, 0.011, 0.007]);
+
+  // cintura: cinta del delantal con lazo atrás, cinturón de herramientas, martillo y bolsa
+  kit.put(hips, lathe([[0.0, -0.18], [0.11, -0.16], [0.15, -0.07], [0.165, 0.02], [0.16, 0.08], [0, 0.085]], 28), M.pants, [0, 0, 0], null, [1.18, 1, 0.84]);
+  kit.put(hips, band(0.168, 0.05, 0.012, 28), M.apronDk, [0, 0.045, 0], null, [1.2, 1, 0.86]);
+  kit.put(hips, band(0.17, 0.022, 0.006, 28), M.band, [0, 0.09, 0], null, [1.2, 1, 0.86]);
+  for (const s of [1, -1]) kit.put(hips, SPH, M.band, [0.025 * s, 0.09, -0.15], [0, 0, s * 0.5], [0.03, 0.02, 0.012]);
+  const tails = [];
+  for (const s of [1, -1]) {
+    const t = new THREE.Group(); t.position.set(0.012 * s, 0.085, -0.152); t.rotation.y = Math.PI; hips.add(t);
+    kit.put(t, rbox(0.026, 0.16, 0.006, 0.003), M.band, [0, -0.08, 0], [0, 0, s * 0.12]);
+    tails.push(t);
+  }
+  kit.put(hips, rbox(0.1, 0.035, 0.04, 0.01), M.steel, [-0.215, 0.07, 0.02], [0, -1.15, 0.0]);
+  kit.put(hips, CAP(0.012, 0.17), M.wood, [-0.215, -0.04, 0.02], [0, 0, 0.06]);
+  kit.put(hips, band(0.02, 0.03, 0.006, 12), M.apronDk, [-0.214, 0.02, 0.02]);
+  kit.put(hips, rbox(0.09, 0.11, 0.05, 0.018), M.apronDk, [0.22, -0.02, -0.04], [0, 1.25, 0]);
+  kit.put(hips, rbox(0.096, 0.04, 0.056, 0.015), M.apronDk, [0.222, 0.03, -0.04], [0.1, 1.25, 0]);
+  kit.put(hips, SPH_LO, M.steel, [0.245, 0.015, -0.02], null, [0.01, 0.01, 0.01]);
+  // falda del delantal: se mueve con las piernas
+  const flapF = new THREE.Group(); flapF.position.set(0, 0.05, 0); hips.add(flapF);
+  kit.put(flapF, lathe([[0.18, 0.0], [0.205, -0.12], [0.235, -0.26], [0.255, -0.38]], 16, -0.9, 1.8), M.apron, [0, 0, 0], null, [1.15, 1, 0.86]);
+  kit.put(flapF, lathe([[0.259, -0.395], [0.255, -0.373]], 16, -0.9, 1.8), M.apronDk, [0, 0, 0], null, [1.15, 1, 0.86]);
+  kit.put(flapF, rbox(0.12, 0.085, 0.014, 0.008), M.apronDk, [0.05, -0.2, 0.197], [0.12, 0.12, 0]);
+  kit.put(flapF, CAP(0.008, 0.06), M.steel, [0.08, -0.15, 0.2], [0.1, 0, -0.2]);
+
+  // cuello y cabeza con pecas
+  kit.put(neck, taper(0.058, 0.064, 0.14, 0, 16), M.skin, [0, 0.1, 0]);
+  const hd = buildHead(kit, head, { hl: { front: 0.47, side: 0.34, nape: 0.16, temple: 0.25, part: -0.3 }, arch: 1.25, cheekY: 0.21, chin: [0.05, 0.16, 0.048, 0.043, 0.043], jaw: [0.94, 0.93, 0.97], jawZ: 0.042, nose: 0.66, ridge: false, er: 0.054, eyeX: 0.088, eyeZ: 0.186, browY: 0.39, browR: 0.015, lash: 0.11, lashFlick: true, iris: T.irisAmber, mouthZ: 0.229 }, M);
+  const fr = seeded(5);
+  for (let i = 0; i < 16; i++) {
+    const s = i % 2 ? 1 : -1, x = s * (0.05 + fr() * 0.08), y = 0.215 + fr() * 0.055, z = surfZ(hd.geo, x, y);
+    kit.put(head, SPH_LO, M.freckle, [x, y, z - 0.0015], null, [0.0055, 0.0055, 0.003]);
+  }
+  for (const s of [1, -1]) kit.put(head, new THREE.TorusGeometry(0.022, 0.0045, 6, 16), M.gold, [0.222 * s, 0.185, 0.005], [0, Math.PI / 2, 0]);
+  // pelo: arriba peinado hacia atrás, flequillo de lado, laterales cortos y coleta alta
+  const r = seeded(91), C = [0, 0.285, -0.012], R = 0.233;
+  for (let i = 0; i < 14; i++) hairLock(kit, head, M.hair, C, R * 1.02, 0.25 + r() * 0.6, (r() - 0.5) * 3.2, { flow: [0, 0.25, -1], lift: 0, len: 0.2 + r() * 0.05, w: 0.075, bend: -0.45, flat: 0.35 });
+  for (let i = 0; i < 4; i++) hairLock(kit, head, M.hair, C, R * 1.04, 0.55 + i * 0.06, 0.45 - i * 0.3, { flow: [-0.9, -0.3, -0.25], lift: 0, len: 0.17, w: 0.07, bend: -0.5, flat: 0.35 });
+  for (let i = 0; i < 8; i++) { const sg = i % 2 ? 1 : -1; hairLock(kit, head, M.hair, C, R * 1.0, 1.05 + r() * 0.25, sg * (1.3 + r() * 0.7), { flow: [0, 0.7, -1], lift: 0, len: 0.12, w: 0.05, bend: -0.4, flat: 0.35 }); }
+  // pañuelo atado en la frente, con el nudo atrás
+  kit.put(head, new THREE.TorusGeometry(0.223, 0.019, 6, 48).rotateX(Math.PI / 2), M.band, [0, 0.35, -0.02], [-0.3, 0, 0], [1, 1, 1.02]);
+  kit.put(head, SPH, M.band, [0, 0.29, -0.245], null, [0.03, 0.025, 0.02]);
+  for (const s of [1, -1]) {
+    const t = new THREE.Group(); t.position.set(0.015 * s, 0.285, -0.25); t.rotation.y = Math.PI; head.add(t);
+    kit.put(t, rbox(0.035, 0.13, 0.006, 0.003), M.band, [0, -0.065, 0], [0, 0, s * 0.25]);
+    tails.push(t);
+  }
+  // coleta: arranca arriba atrás y cuelga en segmentos que se mecen
+  kit.put(head, new THREE.TorusGeometry(0.035, 0.011, 8, 18), M.band, [0, 0.45, -0.2], [1.1, 0, 0]);
+  const pony = []; let par = head;
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Group(); g.position.set(0, i ? -0.085 : 0.46, i ? 0 : -0.21); par.add(g);
+    const w = 0.058 - i * 0.006;
+    kit.put(g, SPH, M.hair, [0, -0.045, 0], null, [w, 0.065, w * 0.8]);
+    for (const s of [1, -1]) kit.put(g, lockGeo(0.1, w * 0.55, 0, 0.6), M.hair, [w * 0.45 * s, -0.005, 0], [Math.PI, 0, s * 0.12]);
+    pony.push(g); par = g;
+  }
+  kit.put(par, lockGeo(0.12, 0.032, 0.02, 0.6), M.hair, [0, -0.07, 0], [Math.PI, 0, 0]);
+
+  // brazos al aire con brazalete; guantes largos de herrera
+  for (const A of [sk.armL, sk.armR]) {
+    const s = A === sk.armL ? 1 : -1;
+    kit.put(A.sh, SPH, M.skin, [0, -0.005, 0], null, [0.068, 0.066, 0.066]);
+    kit.put(A.sh, taper(0.06, 0.05, 0.26, 0.008), M.skin, [0, -0.02, 0]);
+    if (s > 0) { kit.put(A.sh, band(0.06, 0.035, 0.008, 20), M.apronDk, [0, -0.11, 0]); kit.put(A.sh, band(0.061, 0.008, 0.004, 20), M.gold, [0, -0.135, 0]); }
+    kit.put(A.el, taper(0.048, 0.038, 0.22, 0.006), M.skin, [0, 0, 0]);
+    kit.put(A.el, lathe([[0.045, -0.218], [0.05, -0.2], [0.058, -0.09], [0.066, -0.07], [0.064, -0.062]], 20), M.glove, [0, 0, 0]);
+    kit.put(A.el, band(0.058, 0.014, 0.004, 20), M.apronDk, [0, -0.11, 0]);
+    kit.put(A.el, SPH_LO, M.steel, [s * 0.056, -0.11, 0.02], null, [0.008, 0.008, 0.008]);
+    A.hands = buildHand(kit, A.hand, { skin: M.glove }, s, 1.0);
+  }
+  // pantalón de trabajo con rodilleras; botas con puntera de acero y hebillas
+  for (const L of [sk.legL, sk.legR]) {
+    kit.put(L.hp, taper(0.098, 0.08, 0.42, 0.012), M.pants, [0, 0, 0]);
+    kit.put(L.kn, taper(0.08, 0.068, 0.3, 0.008), M.pants, [0, 0, 0]);
+    kit.put(L.kn, rbox(0.1, 0.11, 0.04, 0.016), M.pad, [0, -0.02, 0.072], [-0.08, 0, 0]);
+    kit.put(L.kn, band(0.082, 0.016, 0.004, 20), M.pad, [0, -0.06, 0]);
+    kit.put(L.ft, lathe([[0.07, -0.03], [0.072, 0.08], [0.07, 0.17], [0.075, 0.2]], 20), M.boot, [0, 0, 0]);
+    for (const y of [0.06, 0.13]) { kit.put(L.ft, band(0.072, 0.018, 0.005, 20), M.apronDk, [0, y, 0]); kit.put(L.ft, rbox(0.022, 0.022, 0.008, 0.003), M.steel, [0.074, y, 0.0], [0, Math.PI / 2, 0]); }
+    kit.put(L.ft, rbox(0.115, 0.085, 0.21, 0.038), M.boot, [0, -0.045, 0.045]);
+    kit.put(L.ft, SPH, M.steel, [0, -0.048, 0.125], null, [0.06, 0.047, 0.065]);
+    kit.put(L.ft, rbox(0.13, 0.035, 0.26, 0.015), M.sole, [0, -0.092, 0.05]);
+  }
+  kit.done();
+  return Object.assign(sk, { face: hd.face, hand: 'fist', armOut: 0.2, braid: pony, braidBase: 1.15, braidStep: -0.17, flapF, tails, mats: [M.skin, M.warm, M.top, M.apron, M.apronDk, M.pants, M.glove, M.boot, M.hair, M.band, M.pad] });
+}
+
+// ---------- Agua: marinero con chaqueta, jersey de cuello alto, gorro y botas de goma ----------
+function buildWater(alt) {
+  const T = textures(), sk = skeleton({ shoulder: 0.255, hipW: 0.115 }), kit = new Kit();
+  const M = {
+    skin: texMat(THREE.MeshPhysicalMaterial, T.skin, [2, 2], { ns: 0.35, p: { color: '#d39a74', roughness: 0.52, sheen: 0.35, sheenColor: new THREE.Color('#ff9a7a'), sheenRoughness: 0.6 } }),
+    warm: new THREE.MeshPhysicalMaterial({ color: '#c78466', roughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#ff8f74') }),
+    sweater: std(T.knit, [7, 7], '#e3d9c3', 0.95, { ns: 0.9 }),
+    jacket: std(T.fabric, [4, 4], alt ? '#c99a26' : '#25395a', 0.7, { ns: 0.5, p: { side: THREE.DoubleSide } }),
+    jacketDk: std(T.fabric, [4, 1], alt ? '#9e7718' : '#1a2a44', 0.75),
+    pants: std(T.fabric, [4, 4], '#3e4b50', 0.9, { ns: 0.5 }),
+    rubber: new THREE.MeshPhysicalMaterial({ color: '#2d4637', roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
+    sole: new THREE.MeshStandardMaterial({ color: '#1b1d1c', roughness: 0.85 }),
+    belt: std(T.leather, [6, 1], '#3a2618', 0.5, { ns: 0.8 }),
+    brass: std(T.metal, [1, 1], '#c09448', 0.32, { p: { metalness: 0.9 } }),
+    rope: std(T.fine, [6, 1], '#c9b083', 0.9, { ns: 1 }),
+    beanie: std(T.knit, [10, 3], alt ? '#b3342a' : '#3f6f7c', 0.95, { ns: 1 }),
+    hair: std(T.hair, [1, 1], '#20242b', 0.45, { ns: 0.9 }),
+    stub: new THREE.MeshStandardMaterial({ color: '#8a6654', roughness: 0.95 }),
+    tooth: new THREE.MeshStandardMaterial({ color: '#f1e6d6', roughness: 0.4 }),
+    lip: new THREE.MeshStandardMaterial({ color: '#a45e50', roughness: 0.55, side: THREE.DoubleSide })
+  };
+  M.brow = M.hair;
+  const { torso, hips, neck, head } = sk;
+
+  // jersey, chaqueta abierta de doble botonadura, cuello levantado y bolsillo
+  const chest = [[0.0, -0.02], [0.17, 0], [0.175, 0.12], [0.2, 0.3], [0.195, 0.44], [0.155, 0.52], [0.09, 0.585], [0, 0.6]];
+  kit.put(torso, lathe(chest, 28), M.sweater, [0, 0, 0], null, [1.28, 1, 0.8]);
+  kit.put(torso, lathe(chest.slice(1, 6).map((p) => [p[0] + 0.02, p[1]]), 28, 0.5, TAU - 1.0), M.jacket, [0, 0, 0], null, [1.28, 1, 0.8]);
+  kit.put(torso, lathe([[0.1, 0.53], [0.108, 0.6], [0.118, 0.67], [0.122, 0.675]], 20, 1.25, TAU - 2.5), M.jacketDk, [0, 0, 0], null, [1.1, 1, 1]);
+  for (const s of [1, -1]) {
+    kit.put(torso, rbox(0.04, 0.34, 0.018, 0.008), M.jacketDk, [0.085 * s, 0.3, 0.158], [-0.08, s * 0.55, s * -0.1]);
+    for (const y of [0.1, 0.22, 0.34]) kit.put(torso, SPH_LO, M.brass, [0.128 * s, y, 0.15 + (y > 0.3 ? 0.006 : 0)], null, [0.012, 0.012, 0.008]);
+  }
+  kit.put(torso, rbox(0.09, 0.03, 0.02, 0.008), M.jacketDk, [-0.16, 0.37, 0.118], [0.1, -0.75, 0]);
+  // colgante de diente sobre el jersey
+  const cord = new THREE.CatmullRomCurve3([[0.078, 0.56, 0.04], [0.05, 0.5, 0.14], [0, 0.46, 0.168], [-0.05, 0.5, 0.14], [-0.078, 0.56, 0.04]].map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  kit.put(torso, new THREE.TubeGeometry(cord, 24, 0.004, 5), M.belt, [0, 0, 0]);
+  kit.put(torso, new THREE.ConeGeometry(0.014, 0.045, 8), M.tooth, [0, 0.435, 0.172], [Math.PI, 0, 0], [1, 1, 0.6]);
+
+  // faldón de la chaqueta, cinturón con hebilla redonda, cuerda enrollada
+  kit.put(hips, lathe([[0.0, -0.2], [0.12, -0.17], [0.165, -0.08], [0.185, 0.02], [0.18, 0.08], [0, 0.085]], 28), M.pants, [0, 0, 0], null, [1.25, 1, 0.82]);
+  kit.put(hips, lathe([[0.205, 0.11], [0.212, 0.0], [0.218, -0.12], [0.222, -0.14]], 24, 0.55, TAU - 1.1), M.jacket, [0, 0, 0], null, [1.26, 1, 0.82]);
+  kit.put(hips, band(0.19, 0.055, 0.012, 28), M.belt, [0, 0.06, 0], null, [1.25, 1, 0.82]);
+  kit.put(hips, new THREE.TorusGeometry(0.03, 0.009, 8, 20), M.brass, [0, 0.06, 0.163]);
+  for (let i = 0; i < 3; i++) kit.put(hips, new THREE.TorusGeometry(0.058, 0.012, 6, 20), M.rope, [-0.235, -0.04 - i * 0.01, 0.03 + i * 0.008], [0.1, -1.2, 0.15 * i]);
+  for (const s of [1, -1]) kit.put(hips, rbox(0.09, 0.085, 0.012, 0.01), M.pants, [0.1 * s, -0.04, -0.142], [0, s * 0.35, 0]);
+
+  // cuello alto del jersey y cabeza con barba de tres días
+  kit.put(neck, taper(0.07, 0.076, 0.14, 0, 16), M.skin, [0, 0.1, 0]);
+  kit.put(neck, band(0.074, 0.1, 0.028, 24), M.sweater, [0, 0.005, 0]);
+  kit.put(neck, band(0.08, 0.04, 0.022, 24), M.sweater, [0, 0.055, 0]);
+  const stub = (x, y, z) => {
+    const ax = Math.abs(x);
+    if (z < -0.02) return false;
+    if (y < 0.105 + Math.max(0, ax - 0.07) * 1.1 && !(ax < 0.07 && y > 0.09)) return true;
+    return ax > 0.168 && y < 0.27 && y > 0.08 && z < 0.07;
+  };
+  const hd = buildHead(kit, head, { beard: stub, beardPush: 0.0028, beardMat: M.stub, hl: { front: 0.43, side: 0.32, nape: 0.12, temple: -0.15 }, arch: 0.6, cheekY: 0.2, chin: [0.06, 0.15, 0.07, 0.05, 0.05], jaw: [1.06, 0.97, 1], jawZ: 0.045, nose: 0.86, ridge: true, er: 0.049, eyeX: 0.09, eyeZ: 0.19, browY: 0.38, browR: 0.017, lash: 0.07, iris: T.irisTeal, mouthZ: 0.24 }, M);
+  // pelo ondulado que asoma bajo el gorro
+  const r = seeded(63), C = [0, 0.285, -0.012], R = 0.236;
+  for (let i = 0; i < 9; i++) hairLock(kit, head, M.hair, C, R, 0.48 + r() * 0.3, (r() - 0.5) * 1.9, { flow: [(r() - 0.3) * 0.8, 0.3, -1], lift: 0.18, len: 0.16 + r() * 0.04, w: 0.07, bend: 0.12, flat: 0.45 });
+  for (let i = 0; i < 8; i++) { const sg = i % 2 ? 1 : -1; hairLock(kit, head, M.hair, C, R, 1.0 + r() * 0.3, sg * (1.2 + r() * 0.7), { flow: [0, -0.8, -0.6], lift: 0.1, len: 0.12, w: 0.055, bend: 0.12, flat: 0.5 }); }
+  for (let i = 0; i < 6; i++) hairLock(kit, head, M.hair, C, R * 1.02, 1.35 + r() * 0.35, Math.PI + (r() - 0.5) * 1.6, { flow: [0, -1, -0.1], lift: 0.04, len: 0.12, w: 0.065, bend: -0.1, flat: 0.45 });
+  // gorro de lana echado hacia atrás, con la vuelta doblada
+  const capR = R + 0.03, capA = 1.15, tilt = -0.72;
+  kit.put(head, new THREE.SphereGeometry(capR, 36, 14, 0, TAU, 0, capA).rotateX(tilt), M.beanie, C);
+  kit.put(head, band(capR * Math.sin(capA) - 0.004, 0.07, 0.022, 36).translate(0, capR * Math.cos(capA) + 0.022, 0).rotateX(tilt), M.beanie, C);
+
+  // brazos: mangas de la chaqueta con vuelta al codo, antebrazo con pulsera de cuerda
+  for (const A of [sk.armL, sk.armR]) {
+    const s = A === sk.armL ? 1 : -1;
+    kit.put(A.sh, SPH, M.jacket, [0, -0.01, 0], null, [0.084, 0.082, 0.082]);
+    kit.put(A.sh, taper(0.078, 0.07, 0.25, 0.006), M.jacket, [0, -0.02, 0]);
+    kit.put(A.sh, band(0.068, 0.065, 0.018), M.jacketDk, [0, -0.255, 0]);
+    kit.put(A.el, taper(0.058, 0.045, 0.22, 0.01), M.skin, [0, 0, 0]);
+    kit.put(A.el, band(0.047, 0.012, 0.006, 16), M.rope, [0, -0.2, 0]);
+    kit.put(A.el, band(0.05, 0.01, 0.005, 16), M.rope, [0, -0.185, 0], [0.2, 0, 0]);
+    if (s < 0) kit.put(A.el, rbox(0.03, 0.025, 0.012, 0.004), M.brass, [0, -0.19, 0.05]);
+    A.hands = buildHand(kit, A.hand, M, s, 1.12);
+  }
+  // pantalón metido en botas altas de goma
+  for (const L of [sk.legL, sk.legR]) {
+    kit.put(L.hp, taper(0.104, 0.082, 0.42, 0.012), M.pants, [0, 0, 0]);
+    kit.put(L.kn, taper(0.082, 0.076, 0.16, 0.006), M.pants, [0, 0, 0]);
+    kit.put(L.kn, lathe([[0.07, -0.44], [0.072, -0.3], [0.079, -0.17], [0.086, -0.1], [0.09, -0.085]], 20), M.rubber, [0, 0, 0]);
+    kit.put(L.kn, band(0.088, 0.04, 0.01, 20), M.rubber, [0, -0.1, 0]);
+    kit.put(L.ft, rbox(0.122, 0.09, 0.22, 0.04), M.rubber, [0, -0.045, 0.045]);
+    kit.put(L.ft, SPH, M.rubber, [0, -0.05, 0.13], null, [0.063, 0.05, 0.07]);
+    kit.put(L.ft, rbox(0.136, 0.035, 0.27, 0.015), M.sole, [0, -0.092, 0.05]);
+  }
+  kit.done();
+  return Object.assign(sk, { face: hd.face, hand: 'fist', armOut: 0.24, mats: [M.skin, M.warm, M.sweater, M.jacket, M.jacketDk, M.pants, M.rubber, M.hair, M.beanie, M.belt] });
+}
+
+const BUILD = { tierra: buildEarth, viento: buildAir, fuego: buildFire, agua: buildWater };
+// alt: segunda paleta de ropa, para cuando los dos eligen el mismo elemento
+export function makeFighter(kind, alt) { return BUILD[kind](!!alt); }

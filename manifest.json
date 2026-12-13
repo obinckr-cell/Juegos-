@@ -1,7 +1,7 @@
 {
   "name": "Piedra y Viento",
   "short_name": "Piedra y Viento",
-  "description": "Duelo de elementos en 3D: tierra contra viento.",
+  "description": "Duelo de elementos en 3D: tierra, fuego, agua y viento, contra la computadora o a dos jugadores.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

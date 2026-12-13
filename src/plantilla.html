@@ -18,60 +18,26 @@
 </head>
 <body>
 <canvas id="c" aria-label="Arena del duelo"></canvas>
-<div id="labels"></div>
-
-<div id="hud" hidden>
-  <div class="top">
-    <div class="side me">
-      <div class="nm">TÚ · TIERRA</div>
-      <div class="bar"><i class="lag" id="lagMe"></i><i class="hp" id="hpMe"></i></div>
-      <div class="wins" id="winsMe"></div>
-    </div>
-    <div class="mid">
-      <div class="duel">DUELO</div>
-      <div class="timer" id="timer">99</div>
-      <div class="rnd" id="rnd">Ronda 1</div>
-    </div>
-    <div class="side foe">
-      <div class="nm">RIVAL · VIENTO</div>
-      <div class="bar"><i class="lag" id="lagFoe"></i><i class="hp" id="hpFoe"></i></div>
-      <div class="wins" id="winsFoe"></div>
-    </div>
-  </div>
-  <button id="pauseBtn" type="button" aria-label="Pausa">II</button>
-  <div id="joy"><div id="knob"></div></div>
-  <div id="abil">
-    <button class="ab" type="button" data-a="rock"><span class="ic">🪨</span><span class="t">ROCA</span><span class="n"></span></button>
-    <button class="ab" type="button" data-a="pillar"><span class="ic">⛰️</span><span class="t">PILAR</span><span class="n"></span></button>
-    <button class="ab" type="button" data-a="wall"><span class="ic">🧱</span><span class="t">MURO</span><span class="n"></span></button>
-    <button class="ab" type="button" data-a="alud"><span class="ic">💥</span><span class="t">ALUD</span><span class="n"></span></button>
-    <button class="ab" type="button" data-a="dodge"><span class="ic">💨</span><span class="t">ESQUIVA</span><span class="n"></span></button>
-  </div>
-</div>
-
-<div id="big"></div>
+<div id="views"></div>
+<div id="divider" hidden></div>
 
 <div class="ov" id="menu">
   <div class="card">
     <h1>PIEDRA <span>y</span> VIENTO</h1>
     <p class="sub">Duelo de elementos</p>
-    <div class="lbl">Dificultad</div>
-    <div class="chips" id="diffs"></div>
+    <div class="chips" id="modes"></div>
+    <div class="lbl" id="l0">Tú</div>
+    <div class="els" id="el0"></div>
+    <div class="lbl" id="l1">Rival</div>
+    <div class="els" id="el1"></div>
+    <div id="diffBox"><div class="lbl">Dificultad</div><div class="chips" id="diffs"></div></div>
     <button class="cta" id="play" type="button">⚔ LUCHAR</button>
     <div class="rec" id="rec"></div>
+    <div class="row"><button class="ghost" id="cfgBtn" type="button">⚙ Ajustes</button><button class="ghost" id="sound" type="button"></button></div>
     <details>
       <summary>Cómo jugar</summary>
-      <ul>
-        <li><b>Moverte:</b> arrastra el dedo en la mitad izquierda (o W A S D).</li>
-        <li><b>Roca:</b> botón grande o toca la mitad derecha (J / 1).</li>
-        <li><b>Pilar:</b> brota bajo el rival y lo lanza al aire (K / 2).</li>
-        <li><b>Muro:</b> bloquea ráfagas, cuchillas y tornados (L / 3).</li>
-        <li><b>Alud:</b> empuja un muro entero contra el rival (I / 4).</li>
-        <li><b>Esquiva:</b> rueda hacia donde te mueves (Espacio).</li>
-        <li>Gana quien venza dos rondas. P o Esc para pausar.</li>
-      </ul>
+      <ul id="help"></ul>
     </details>
-    <button class="ghost" id="sound" type="button"></button>
   </div>
 </div>
 
@@ -79,6 +45,7 @@
   <div class="card">
     <h2>Pausa</h2>
     <button class="cta" id="resume" type="button">Continuar</button>
+    <button class="ghost" id="pauseCfg" type="button">⚙ Ajustes</button>
     <button class="ghost" id="quit" type="button">Salir al menú</button>
   </div>
 </div>
@@ -92,6 +59,31 @@
     <button class="cta" id="again" type="button">Revancha</button>
     <button class="ghost" id="toMenu" type="button">Menú</button>
   </div>
+</div>
+
+<div class="ov" id="settings" hidden>
+  <div class="card wide">
+    <h2>Ajustes</h2>
+    <div class="set">
+      <label>Sensibilidad del joystick <b></b><input type="range" id="sSens" min="0.5" max="2" step="0.1"></label>
+      <label>Velocidad de la cámara <b></b><input type="range" id="sCam" min="0.5" max="1.8" step="0.1"></label>
+      <label>Tamaño de los botones <b></b><input type="range" id="sSize" min="0.75" max="1.35" step="0.05"></label>
+      <label>Opacidad de los botones <b></b><input type="range" id="sAlpha" min="0.35" max="1" step="0.05"></label>
+      <label class="tg"><input type="checkbox" id="sFixed"> Joystick fijo (si no, aparece donde tocas)</label>
+      <label class="tg"><input type="checkbox" id="sVib"> Vibración</label>
+    </div>
+    <button class="ghost" id="editLayout" type="button">✥ Mover los botones en la pantalla</button>
+    <div class="lbl">Teclado · toca una tecla para cambiarla</div>
+    <div id="keymap"></div>
+    <p class="note">Mando: stick o cruceta para moverte · A ataque · X área · Y o LB escudo · RB especial · B esquiva · Start pausa</p>
+    <div class="row"><button class="ghost" id="resetCfg" type="button">Restablecer</button><button class="cta" id="closeCfg" type="button">Listo</button></div>
+  </div>
+</div>
+
+<div id="editbar" hidden>
+  <span>Arrastra los botones y el joystick</span>
+  <button class="ghost" id="editReset" type="button">Restablecer</button>
+  <button class="cta" id="editDone" type="button">Listo</button>
 </div>
 
 <script>/*JUEGO*/</script>

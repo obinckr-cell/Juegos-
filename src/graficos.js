@@ -59,8 +59,8 @@ export function makeGraphics(renderer, scene, camera) {
   }
   return {
     render() { composer.render(); },
+    // el tamaño del lienzo lo fija el juego; aquí sólo el de esta vista (puede ser media pantalla)
     setSize(w, h, pr) {
-      renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
       composer.setPixelRatio(pr); composer.setSize(w, h);
       grade.uniforms.aspect.value = w / h;
     },
