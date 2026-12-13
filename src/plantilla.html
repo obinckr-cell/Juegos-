@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Piedra y Viento</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piedra y Viento">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>/*ESTILOS*/</style>
+</head>
+<body>
+<canvas id="c" aria-label="Arena del duelo"></canvas>
+<div id="labels"></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="side me">
+      <div class="nm">TÚ · TIERRA</div>
+      <div class="bar"><i class="lag" id="lagMe"></i><i class="hp" id="hpMe"></i></div>
+      <div class="wins" id="winsMe"></div>
+    </div>
+    <div class="mid">
+      <div class="duel">DUELO</div>
+      <div class="timer" id="timer">99</div>
+      <div class="rnd" id="rnd">Ronda 1</div>
+    </div>
+    <div class="side foe">
+      <div class="nm">RIVAL · VIENTO</div>
+      <div class="bar"><i class="lag" id="lagFoe"></i><i class="hp" id="hpFoe"></i></div>
+      <div class="wins" id="winsFoe"></div>
+    </div>
+  </div>
+  <button id="pauseBtn" type="button" aria-label="Pausa">II</button>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="abil">
+    <button class="ab" type="button" data-a="rock"><span class="ic">🪨</span><span class="t">ROCA</span><span class="n"></span></button>
+    <button class="ab" type="button" data-a="pillar"><span class="ic">⛰️</span><span class="t">PILAR</span><span class="n"></span></button>
+    <button class="ab" type="button" data-a="wall"><span class="ic">🧱</span><span class="t">MURO</span><span class="n"></span></button>
+    <button class="ab" type="button" data-a="alud"><span class="ic">💥</span><span class="t">ALUD</span><span class="n"></span></button>
+    <button class="ab" type="button" data-a="dodge"><span class="ic">💨</span><span class="t">ESQUIVA</span><span class="n"></span></button>
+  </div>
+</div>
+
+<div id="big"></div>
+
+<div class="ov" id="menu">
+  <div class="card">
+    <h1>PIEDRA <span>y</span> VIENTO</h1>
+    <p class="sub">Duelo de elementos</p>
+    <div class="lbl">Dificultad</div>
+    <div class="chips" id="diffs"></div>
+    <button class="cta" id="play" type="button">⚔ LUCHAR</button>
+    <div class="rec" id="rec"></div>
+    <details>
+      <summary>Cómo jugar</summary>
+      <ul>
+        <li><b>Moverte:</b> arrastra el dedo en la mitad izquierda (o W A S D).</li>
+        <li><b>Roca:</b> botón grande o toca la mitad derecha (J / 1).</li>
+        <li><b>Pilar:</b> brota bajo el rival y lo lanza al aire (K / 2).</li>
+        <li><b>Muro:</b> bloquea ráfagas, cuchillas y tornados (L / 3).</li>
+        <li><b>Alud:</b> empuja un muro entero contra el rival (I / 4).</li>
+        <li><b>Esquiva:</b> rueda hacia donde te mueves (Espacio).</li>
+        <li>Gana quien venza dos rondas. P o Esc para pausar.</li>
+      </ul>
+    </details>
+    <button class="ghost" id="sound" type="button"></button>
+  </div>
+</div>
+
+<div class="ov" id="pause" hidden>
+  <div class="card">
+    <h2>Pausa</h2>
+    <button class="cta" id="resume" type="button">Continuar</button>
+    <button class="ghost" id="quit" type="button">Salir al menú</button>
+  </div>
+</div>
+
+<div class="ov" id="result" hidden>
+  <div class="card">
+    <h1 id="resT">¡VICTORIA!</h1>
+    <p class="sub" id="resD"></p>
+    <div class="rec" id="resS"></div>
+    <div class="rec" id="resR"></div>
+    <button class="cta" id="again" type="button">Revancha</button>
+    <button class="ghost" id="toMenu" type="button">Menú</button>
+  </div>
+</div>
+
+<script>/*JUEGO*/</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
+</body>
+</html>
